@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Soar Agentic Lab — Autonomous Deal Closer</title>
+  <script src="https://tailwindcss.com"></script>
+  <style>
+    @keyframes pulseDot {
+      0%, 100% { opacity: 0.3; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.1); }
+    }
+    .dot-pulse { animation: pulseDot 1.2s infinite ease-in-out; }
+    .fade-in { animation: fadeIn 0.35s ease-out forwards; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
+
+  <!-- Top Navigation / Header -->
+  <header class="border-b border-slate-800 bg-slate-900/70 backdrop-blur sticky top-0 z-10">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 text-xs font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 rounded">
+            0-to-1 Product Prototype
+          </span>
+          <span class="text-xs text-slate-400">Agentic-First Real Estate & Financing</span>
+        </div>
+        <h1 class="text-xl font-bold text-white mt-1">Autonomous Deal Closer — Workflow Simulator</h1>
+      </div>
+      <a href="index.html" class="text-sm text-slate-300 hover:text-white border border-slate-700 px-3 py-1.5 rounded-lg transition">
+        ← Back to Portfolio
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+
+    <!-- Product Thesis Banner -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-5 grid md:grid-cols-3 gap-4 text-sm">
+      <div>
+        <div class="text-emerald-400 font-semibold mb-1">1. Outcomes Over Interfaces</div>
+        <p class="text-slate-400">Instead of a chatbot bolted onto search filters, specialized agents source, verify liens, price comps, and draft binding offers.</p>
+      </div>
+      <div>
+        <div class="text-amber-400 font-semibold mb-1">2. Human-in-the-Loop by Design</div>
+        <p class="text-slate-400">Agents execute 90% of operational legwork autonomously, pausing only at high-stakes financial and legal commitment gates.</p>
+      </div>
+      <div>
+        <div class="text-sky-400 font-semibold mb-1">3. Data & Feedback Moat</div>
+        <p class="text-slate-400">Every human override on pricing or contract clauses writes back to the negotiation policy graph to improve the next transaction.</p>
+      </div>
+    </section>
+
+    <!-- Step 1: Buyer Intent Selection -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+        <div>
+          <h2 class="text-base font-semibold text-white">Step 1: Select Buyer Mandate (Zero-Prompt Trigger)</h2>
+          <p class="text-xs text-slate-400">Choose a pre-verified buyer profile to launch the multi-agent closing pipeline.</p>
+        </div>
+        <button id="resetBtn" type="button" onclick="resetSim()" class="hidden text-xs text-slate-400 hover:text-white underline">
+          Reset Simulation
+        </button>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-4">
+        <button type="button" onclick="startScenario('dubai')" id="btn-dubai"
+          class="scenario-card text-left p-4 rounded-xl border border-slate-700 bg-slate-800/50 hover:border-emerald-500 transition cursor-pointer">
+          <div class="flex justify-between items-center mb-1">
+            <span class="font-semibold text-white">Dubai Marina — Yield & Expat Home</span>
+            <span class="text-xs px-2 py-0.5 rounded bg-slate-700 text-emerald-300">AED 2.50M Cap</span>
+          </div>
+          <p class="text-xs text-slate-400">Pre-approved Islamic home finance (80% LTV) • Target net yield ≥ 6.8% • Clean title & fast 14-day transfer.</p>
+        </button>
+
+        <button type="button" onclick="startScenario('riyadh')" id="btn-riyadh"
+          class="scenario-card text-left p-4 rounded-xl border border-slate-700 bg-slate-800/50 hover:border-emerald-500 transition cursor-pointer">
+          <div class="flex justify-between items-center mb-1">
+            <span class="font-semibold text-white">Riyadh Al Malqa — Family Villa</span>
+            <span class="text-xs px-2 py-0.5 rounded bg-slate-700 text-sky-300">SAR 3.80M Cap</span>
+          </div>
+          <p class="text-xs text-slate-400">Sakani / Commercial bank pre-approval • Ejar & Real Estate General Authority (REGA) check • 21-day close.</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- Main Workspace: Agent Pipeline + Live MCP Trace -->
+    <div id="workspace" class="hidden grid lg:grid-cols-5 gap-6">
+
+      <!-- Left 3 Cols: Agent Execution Pipeline -->
+      <div class="lg:col-span-3 space-y-4">
+        <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-400">Agent Execution Pipeline</h3>
+
+        <!-- Agent 1 -->
+        <div id="card-agent1" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-5 fade-in">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2">
+              <span id="status-agent1" class="w-2.5 h-2.5 rounded-full bg-amber-400 dot-pulse"></span>
+              <h4 class="font-semibold text-white text-sm">Agent 1: Sourcing & Yield Underwriter</h4>
+            </div>
+            <span class="text-xs text-slate-400 font-mono">mcp://listings-graph</span>
+          </div>
+          <div id="body-agent1" class="text-xs text-slate-300 space-y-2">Scanning verified inventory and off-market broker feeds...</div>
+        </div>
+
+        <!-- Agent 2 -->
+        <div id="card-agent2" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-5 fade-in">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2">
+              <span id="status-agent2" class="w-2.5 h-2.5 rounded-full bg-amber-400 dot-pulse"></span>
+              <h4 class="font-semibold text-white text-sm">Agent 2: Comps, Lien & Financing Compliance</h4>
+            </div>
+            <span class="text-xs text-slate-400 font-mono">mcp://registry-kyc</span>
+          </div>
+          <div id="body-agent2" class="text-xs text-slate-300 space-y-2">Auditing title deed encumbrances, service charge arrears, and bank LTV rules...</div>
+        </div>
+
+        <!-- Human-in-the-Loop Gate -->
+        <div id="card-hitl" class="hidden bg-slate-900 border-2 border-amber-500/60 rounded-xl p-5 fade-in shadow-lg shadow-amber-950/20">
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2 py-0.5 text-xs font-bold uppercase bg-amber-500/20 text-amber-300 rounded">
+              Human-in-the-Loop Decision Gate
+            </span>
+            <span class="text-xs text-slate-400">Authority Boundary: Financial Commitment</span>
+          </div>
+          <p id="hitl-summary" class="text-sm text-slate-200 mt-2 mb-4"></p>
+
+          <div id="hitl-controls" class="space-y-3">
+            <div class="flex flex-wrap gap-3">
+              <button type="button" onclick="resolveGate('recommended')"
+                class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition cursor-pointer">
+                ✓ Approve Agent Strategy
+              </button>
+              <button type="button" onclick="resolveGate('aggressive')"
+                class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-semibold transition cursor-pointer">
+                ✎ Counter 3% Lower + Seller Pays Transfer Fee
+              </button>
+            </div>
+          </div>
+          <div id="hitl-decision-badge" class="hidden text-xs text-emerald-400 font-medium mt-2"></div>
+        </div>
+
+        <!-- Agent 3 -->
+        <div id="card-agent3" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-5 fade-in">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2">
+              <span id="status-agent3" class="w-2.5 h-2.5 rounded-full bg-amber-400 dot-pulse"></span>
+              <h4 class="font-semibold text-white text-sm">Agent 3: Offer Drafting, Escrow & Learning Loop</h4>
+            </div>
+            <span class="text-xs text-slate-400 font-mono">mcp://escrow-composer</span>
+          </div>
+          <div id="body-agent3" class="text-xs text-slate-300 space-y-2">Generating bilingual MOU / SPA addendum and locking bank valuation slot...</div>
+        </div>
+      </div>
+
+      <!-- Right 2 Cols: Live MCP Telemetry & Architecture Trace -->
+      <div class="lg:col-span-2 space-y-4">
+        <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-400">Live MCP Tool & Guardrail Trace</h3>
+        <div class="bg-black border border-slate-800 rounded-xl p-4 font-mono text-xs h-[460px] overflow-y-auto space-y-2" id="traceLog">
+          <div class="text-slate-500">// Waiting for buyer mandate...</div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script>
+       var SCENARIOS = {
+      dubai: {
+        property: '2BR Marina Gate II (High Floor, Partial Sea View)',
+        agent1Html: '<div class="p-3 bg-slate-800/70 rounded-lg border border-slate-700"><div class="font-semibold text-emerald-400">Top Match Selected (1 of 318 listings)</div><div class="mt-1 text-slate-200">2BR Marina Gate II &bull; Ask: <strong>AED 2,480,000</strong> &bull; Est. Net Yield: <strong>7.1%</strong></div><div class="text-slate-400 mt-1">Rejected 317 units due to developer service-charge drag (&gt;AED 24/sqft) or chiller surcharges.</div></div>',
+        agent2Html: '<div class="p-3 bg-slate-800/70 rounded-lg border border-slate-700 space-y-1"><div><span class="text-emerald-400">&#10003; Title &amp; Lien Check:</span> Verified clean DLD title; zero mortgage encumbrance.</div><div><span class="text-emerald-400">&#10003; Comps Analysis:</span> Last 90-day median for stack is <strong>AED 2,325,000</strong> (Ask is 6.6% overpriced).</div><div><span class="text-emerald-400">&#10003; Financing Fit:</span> Pre-approved bank valuation covers up to AED 2.35M at 80% LTV.</div></div>',
+        hitlPrompt: 'Seller is asking <strong>AED 2,480,000</strong>, which is 6.6% above 90-day DLD tower comps. Recommend submitting a binding Form B/MOU offer at <strong>AED 2,310,000</strong> with a 14-day cash/pre-approved transfer.',
+        finalHtml: function(mode) {
+          var price = mode === 'recommended' ? 'AED 2,310,000' : 'AED 2,240,000 + 4% DLD fee split';
+          return '<div class="p-3 bg-emerald-950/30 border border-emerald-500/40 rounded-lg space-y-1.5"><div class="font-semibold text-emerald-300">Outcome Delivered: Closing Package Ready</div><div>&bull; <strong>Signed Draft MOU:</strong> Priced at ' + price + '</div><div>&bull; <strong>Escrow &amp; Bank Valuation:</strong> Auto-booked for Thursday 10:00 AM GST</div><div>&bull; <strong>Moat Feedback Event:</strong> Logged human pricing preference (' + mode + ') into Dubai Marina negotiation policy graph.</div></div>';
+        }
+      },
+      riyadh: {
+        property: '380 sqm Modern Duplex Villa — Al Malqa, North Riyadh',
+        agent1Html: '<div class="p-3 bg-slate-800/70 rounded-lg border border-slate-700"><div class="font-semibold text-emerald-400">Top Match Selected (1 of 194 listings)</div><div class="mt-1 text-slate-200">380 sqm Duplex Villa, Al Malqa &bull; Ask: <strong>SAR 3,950,000</strong> &bull; REGA Ad License Verified</div><div class="text-slate-400 mt-1">Filtered out 193 properties missing valid occupancy certificates or exceeding bank debt-burden ratio.</div></div>',
+        agent2Html: '<div class="p-3 bg-slate-800/70 rounded-lg border border-slate-700 space-y-1"><div><span class="text-emerald-400">&#10003; Deed &amp; REGA Check:</span> Electronic title deed active; zero utility or municipal holds.</div><div><span class="text-emerald-400">&#10003; Comps Analysis:</span> Neighborhood sqm benchmark implies fair value of <strong>SAR 3,700,000</strong>.</div><div><span class="text-emerald-400">&#10003; Mortgage Rule:</span> Matches buyer approved Islamic murabaha ceiling (SAR 3.80M incl. RETT tax).</div></div>',
+        hitlPrompt: 'Seller is asking <strong>SAR 3,950,000</strong> (6.7% above Al Malqa street comps). Recommend submitting an offer at <strong>SAR 3,680,000</strong> with a 21-day bank disbursement timeline.',
+        finalHtml: function(mode) {
+          var price = mode === 'recommended' ? 'SAR 3,680,000' : 'SAR 3,570,000 + RETT tax split';
+          return '<div class="p-3 bg-emerald-950/30 border border-emerald-500/40 rounded-lg space-y-1.5"><div class="font-semibold text-emerald-300">Outcome Delivered: Closing Package Ready</div><div>&bull; <strong>Draft Purchase Agreement:</strong> Priced at ' + price + '</div><div>&bull; <strong>Bank Appraisal &amp; Notary Slot:</strong> Reserved via digital conveyancing queue</div><div>&bull; <strong>Moat Feedback Event:</strong> Logged human pricing preference (' + mode + ') into North Riyadh valuation policy graph.</div></div>';
+        }
+      }
+    };
+
+    var activeKey = null;
+
+    function logTrace(tag, msg, color) {
+      color = color || 'text-slate-300';
+      var box = document.getElementById('traceLog');
+      var time = new Date().toTimeString().split(' ')[0];
+      var line = document.createElement('div');
+      line.className = 'fade-in';
+      line.innerHTML = '<span class="text-slate-500">[' + time + ']</span> <span class="text-emerald-400 font-semibold">' + tag + '</span> <span class="' + color + '">' + msg + '</span>';
+      box.appendChild(line);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function markDone(agentId) {
+      var dot = document.getElementById('status-' + agentId);
+      dot.classList.remove('bg-amber-400', 'dot-pulse');
+      dot.classList.add('bg-emerald-400');
+    }
+
+    function resetSim() {
+      activeKey = null;
+      document.getElementById('workspace').classList.add('hidden');
+      document.getElementById('resetBtn').classList.add('hidden');
+      ['card-agent1', 'card-agent2', 'card-hitl', 'card-agent3'].forEach(function(id) {
+        document.getElementById(id).classList.add('hidden');
+      });
+      ['agent1', 'agent2', 'agent3'].forEach(function(a) {
+        document.getElementById('status-' + a).className = 'w-2.5 h-2.5 rounded-full bg-amber-400 dot-pulse';
+      });
+      document.getElementById('hitl-controls').classList.remove('hidden');
+      document.getElementById('hitl-decision-badge').classList.add('hidden');
+      document.getElementById('traceLog').innerHTML = '<div class="text-slate-500">// Waiting for buyer mandate...</div>';
+      document.querySelectorAll('.scenario-card').forEach(function(c) {
+        c.classList.remove('border-emerald-500', 'bg-slate-800');
+      });
+    }
+
+    function startScenario(key) {
+      resetSim();
+      activeKey = key;
+      var data = SCENARIOS[key];
+
+      document.getElementById('btn-' + key).classList.add('border-emerald-500', 'bg-slate-800');
+      document.getElementById('workspace').classList.remove('hidden');
+      document.getElementById('resetBtn').classList.remove('hidden');
+      document.getElementById('traceLog').innerHTML = '';
+
+      logTrace('ORCHESTRATOR', 'Initialized mandate for ' + key.toUpperCase() + ' buyer profile.');
+
+      document.getElementById('card-agent1').classList.remove('hidden');
+      document.getElementById('body-agent1').innerHTML = 'Scanning verified inventory and off-market broker feeds...';
+      logTrace('MCP_CALL', 'listings-graph.search({ verifiedOnly: true, minYield: 0.068 })');
+
+      setTimeout(function() {
+        markDone('agent1');
+        document.getElementById('body-agent1').innerHTML = data.agent1Html;
+        logTrace('AGENT_1', 'Selected target: ' + data.property, 'text-emerald-300');
+
+        document.getElementById('card-agent2').classList.remove('hidden');
+        document.getElementById('body-agent2').innerHTML = 'Auditing title deed encumbrances and comparable transactions...';
+        logTrace('MCP_CALL', 'registry-kyc.verifyTitleAndComps({ windowDays: 90 })');
+
+        setTimeout(function() {
+          markDone('agent2');
+          document.getElementById('body-agent2').innerHTML = data.agent2Html;
+          logTrace('GUARDRAIL', 'Title clean. Ask price exceeds comp ceiling by >6%. Escalating offer strategy.', 'text-amber-300');
+
+          document.getElementById('card-hitl').classList.remove('hidden');
+          document.getElementById('hitl-summary').innerHTML = data.hitlPrompt;
+          logTrace('HITL_PAUSE', 'Execution paused awaiting human approval on binding offer terms.', 'text-amber-400');
+        }, 1200);
+      }, 1100);
+    }
+
+    function resolveGate(choice) {
+      var data = SCENARIOS[activeKey];
+      document.getElementById('hitl-controls').classList.add('hidden');
+      var badge = document.getElementById('hitl-decision-badge');
+      badge.classList.remove('hidden');
+      badge.textContent = choice === 'recommended'
+        ? 'Approved by Human Principal: Standard Comps-Backed Offer'
+        : 'Modified by Human Principal: Aggressive Offer + Fee Split Clause';
+
+      logTrace('HITL_APPROVED', 'Human selected [' + choice.toUpperCase() + ']. Resuming autonomous execution.', 'text-emerald-400');
+
+      document.getElementById('card-agent3').classList.remove('hidden');
+      document.getElementById('body-agent3').innerHTML = 'Generating bilingual MOU / SPA addendum and locking bank valuation slot...';
+      logTrace('MCP_CALL', 'escrow-composer.generateAgreement({ bilingual: true, auditHash: true })');
+
+      setTimeout(function() {
+        markDone('agent3');
+        document.getElementById('body-agent3').innerHTML = data.finalHtml(choice);
+        logTrace('LEARNING_LOOP', 'Policy weights updated with human override signal. Deal state: READY_TO_SIGN.', 'text-sky-400');
+      }, 1100);
+    }
+  </script>
+</body>
+</html>
