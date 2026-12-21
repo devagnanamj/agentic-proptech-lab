@@ -59,4 +59,9 @@ An intelligent document-processing and regulatory guardrail simulator built for 
 
 * `index.html` — Simulation 1: **Autonomous Deal Closer** (Dubai Marina & Riyadh Al Malqa mandates)
 * `kyc-verifier.html` — Simulation 2: **Zero-Trust Property & KYC Verifier** (Clean vs. High-Risk document packets)
+
+---
+## Copyright & Clean-Room Notice
+© 2026 Devagnanam Jayaseelan. All rights reserved. This prototype, product workflow design, and simulation code are original conceptual works created independently for product demonstration and evaluation purposes only.
+
 * `README.md` — Product thesis, architecture overview, and prototype guide
