@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Soar Agentic Lab — Zero-Trust Property &amp; KYC Verifier</title>
+  <script src="https://tailwindcss.com"></script>
+  <style>
+    @keyframes pulseDot {
+      0%, 100% { opacity: 0.3; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.1); }
+    }
+    .dot-pulse { animation: pulseDot 1.2s infinite ease-in-out; }
+    .fade-in { animation: fadeIn 0.35s ease-out forwards; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
+
+  <header class="border-b border-slate-800 bg-slate-900/70 backdrop-blur sticky top-0 z-10">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 text-xs font-semibold uppercase tracking-wider bg-sky-500/10 text-sky-400 border border-sky-500/30 rounded">
+            Simulation 2 • Trust &amp; Compliance
+          </span>
+          <span class="text-xs text-slate-400">Document Intelligence &amp; Policy Guardrails</span>
+        </div>
+        <h1 class="text-xl font-bold text-white mt-1">Zero-Trust Property &amp; KYC Verifier</h1>
+      </div>
+      <a href="index.html" class="text-sm text-slate-300 hover:text-white border border-slate-700 px-3 py-1.5 rounded-lg transition">
+        ← Back to Deal Closer
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+        <div>
+          <h2 class="text-base font-semibold text-white">Select Document Packet to Audit</h2>
+          <p class="text-xs text-slate-400">Compare how the agent pipeline handles a compliant dossier vs. an active lien and expired KYC.</p>
+        </div>
+        <button id="resetBtn" type="button" onclick="resetAudit()" class="hidden text-xs text-slate-400 hover:text-white underline">
+          Reset Audit
+        </button>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-4">
+        <button type="button" onclick="runAudit('clean')" id="btn-clean"
+          class="doc-card text-left p-4 rounded-xl border border-slate-700 bg-slate-800/50 hover:border-emerald-500 transition cursor-pointer">
+          <div class="flex justify-between items-center mb-1">
+            <span class="font-semibold text-white">Packet A: Verified Title Deed &amp; Buyer KYC</span>
+            <span class="text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Low Risk</span>
+          </div>
+          <p class="text-xs text-slate-400">Dubai Land Dept. e-Title #88412 • Valid Emirates ID • Bank SoF letter verified.</p>
+        </button>
+
+        <button type="button" onclick="runAudit('risky')" id="btn-risky"
+          class="doc-card text-left p-4 rounded-xl border border-slate-700 bg-slate-800/50 hover:border-rose-500 transition cursor-pointer">
+          <div class="flex justify-between items-center mb-1">
+            <span class="font-semibold text-white">Packet B: Encumbered Deed &amp; Expired ID</span>
+            <span class="text-xs px-2 py-0.5 rounded bg-rose-500/20 text-rose-300">High Risk</span>
+          </div>
+          <p class="text-xs text-slate-400">REGA Title #44109 • Undisclosed bank mortgage lien • Expired ID &amp; unverified wire source.</p>
+        </button>
+      </div>
+    </section>
+
+    <div id="auditWorkspace" class="hidden grid lg:grid-cols-5 gap-6">
+      <div class="lg:col-span-3 space-y-4">
+        <div id="step-extract" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-5 fade-in">
+          <h4 class="font-semibold text-white text-sm mb-2">1. Grounded Entity Extraction (OCR + Schema)</h4>
+          <div id="body-extract" class="text-xs text-slate-300 space-y-1.5"></div>
+        </div>
+
+        <div id="step-policy" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-5 fade-in">
+          <h4 class="font-semibold text-white text-sm mb-2">2. Deterministic Compliance Guardrails</h4>
+          <div id="body-policy" class="text-xs text-slate-300 space-y-1.5"></div>
+        </div>
+
+        <div id="step-verdict" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-5 fade-in">
+          <h4 class="font-semibold text-white text-sm mb-2">3. Escrow Release Gate &amp; Audit Hash</h4>
+          <div id="body-verdict" class="text-xs text-slate-300 space-y-2"></div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-2 space-y-4">
+        <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-400">Immutable Compliance Ledger</h3>
+        <div id="auditLog" class="bg-black border border-slate-800 rounded-xl p-4 font-mono text-xs h-[420px] overflow-y-auto space-y-2"></div>
+      </div>
+    </div>
+  </main>
+<script>
+    var PACKETS = {
+      clean: {
+        extractHtml: '<div class="p-3 bg-slate-800/70 rounded-lg border border-slate-700 space-y-1"><div><strong>Title Deed:</strong> DLD e-Title #88412 (Confidence: 99.4%)</div><div><strong>Encumbrance Status:</strong> FREEHOLD / NO LIENS</div><div><strong>Buyer KYC:</strong> Emirates ID Valid thru 2028-11 &bull; Sanctions/PEP: CLEAR</div><div><strong>Source of Funds:</strong> Mashreq Bank Certified Balance Letter (AED 2.60M)</div></div>',
+        policyHtml: '<div class="p-3 bg-slate-800/70 rounded-lg border border-slate-700 space-y-1"><div class="text-emerald-400">&#10003; RULE_01 [TITLE_CLEAR]: Passed &mdash; Zero mortgage or court holds.</div><div class="text-emerald-400">&#10003; RULE_02 [KYC_FRESHNESS]: Passed &mdash; ID expiry &gt; 90 days.</div><div class="text-emerald-400">&#10003; RULE_03 [AML_SOF_MATCH]: Passed &mdash; Verified Tier-1 bank statement.</div></div>',
+        verdictHtml: '<div class="p-3 bg-emerald-950/40 border border-emerald-500/50 rounded-lg space-y-1"><div class="font-bold text-emerald-300">APPROVED FOR AUTONOMOUS ESCROW</div><div>All regulatory checks passed. Smart-escrow instruction unlocked.</div><div class="font-mono text-[11px] text-slate-400 pt-1">SHA256 Audit Hash: 9f84c2a1b7e04d...71e9</div></div>',
+        blocked: false
+      },
+      risky: {
+        extractHtml: '<div class="p-3 bg-slate-800/70 rounded-lg border border-slate-700 space-y-1"><div><strong>Title Deed:</strong> REGA Deed #44109 (Confidence: 98.9%)</div><div class="text-rose-400"><strong>Encumbrance Status:</strong> ACTIVE BANK MORTGAGE LIEN (SAR 1.45M)</div><div class="text-rose-400"><strong>Buyer KYC:</strong> National ID EXPIRED (2026-08-14)</div><div><strong>Source of Funds:</strong> Unverified third-party offshore transfer</div></div>',
+        policyHtml: '<div class="p-3 bg-slate-800/70 rounded-lg border border-rose-500/40 space-y-1"><div class="text-rose-400">&#10007; RULE_01 [TITLE_CLEAR]: FAILED &mdash; Active lien requires bank NOC discharge.</div><div class="text-rose-400">&#10007; RULE_02 [KYC_FRESHNESS]: FAILED &mdash; Identity document expired.</div><div class="text-amber-400">&#9888; RULE_03 [AML_SOF_MATCH]: ESCALATE &mdash; Third-party wire flagged for MLRO review.</div></div>',
+        verdictHtml: '<div class="p-3 bg-rose-950/40 border border-rose-500/60 rounded-lg space-y-1"><div class="font-bold text-rose-300">EXECUTION BLOCKED BY GUARDRAIL</div><div>Autonomous escrow halted. Routed to Compliance Officer with mandatory remediation checklist (Bank Discharge NOC + Renewed ID).</div><div class="font-mono text-[11px] text-slate-400 pt-1">SHA256 Audit Hash: 3d19e80c44a219...b04a</div></div>',
+        blocked: true
+      }
+    };
+
+    function writeAudit(tag, msg, color) {
+      color = color || 'text-slate-300';
+      var box = document.getElementById('auditLog');
+      var time = new Date().toTimeString().split(' ')[0];
+      var row = document.createElement('div');
+      row.className = 'fade-in';
+      row.innerHTML = '<span class="text-slate-500">[' + time + ']</span> <span class="text-sky-400 font-semibold">' + tag + '</span> <span class="' + color + '">' + msg + '</span>';
+      box.appendChild(row);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function resetAudit() {
+      document.getElementById('auditWorkspace').classList.add('hidden');
+      document.getElementById('resetBtn').classList.add('hidden');
+      ['step-extract', 'step-policy', 'step-verdict'].forEach(function(id) {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.querySelectorAll('.doc-card').forEach(function(c) {
+        c.classList.remove('border-emerald-500', 'border-rose-500', 'bg-slate-800');
+      });
+    }
+
+    function runAudit(type) {
+      resetAudit();
+      var pkt = PACKETS[type];
+      document.getElementById('btn-' + type).classList.add(type === 'clean' ? 'border-emerald-500' : 'border-rose-500', 'bg-slate-800');
+      document.getElementById('auditWorkspace').classList.remove('hidden');
+      document.getElementById('resetBtn').classList.remove('hidden');
+      document.getElementById('auditLog').innerHTML = '';
+
+      writeAudit('INGEST', 'Loaded ' + type.toUpperCase() + ' document packet into zero-trust sandbox.');
+
+      setTimeout(function() {
+        document.getElementById('step-extract').classList.remove('hidden');
+        document.getElementById('body-extract').innerHTML = pkt.extractHtml;
+        writeAudit('OCR_GROUND', 'Extracted structured deed, ID, and SoF fields with bounding-box provenance.', 'text-emerald-300');
+
+        setTimeout(function() {
+          document.getElementById('step-policy').classList.remove('hidden');
+          document.getElementById('body-policy').innerHTML = pkt.policyHtml;
+          writeAudit('POLICY_ENGINE', pkt.blocked ? '3 compliance violations detected!' : 'All 3 regulatory rules passed.', pkt.blocked ? 'text-rose-400' : 'text-emerald-400');
+
+          setTimeout(function() {
+            document.getElementById('step-verdict').classList.remove('hidden');
+            document.getElementById('body-verdict').innerHTML = pkt.verdictHtml;
+            writeAudit('LEDGER_COMMIT', pkt.blocked ? 'State: BLOCKED_FOR_REMEDIATION.' : 'State: CLEARED_FOR_ESCROW.', pkt.blocked ? 'text-rose-400' : 'text-sky-400');
+          }, 900);
+        }, 900);
+      }, 800);
+    }
+  </script>
+</body>
+</html>
